@@ -1,0 +1,52 @@
+<article class="booking-card {% if booking.status == 'cancelled' or booking.workout.is_past %}booking-card-cancelled{% endif %}">
+    <div class="workout-card-top">
+        <span class="badge">{{ booking.workout.direction }}</span>
+        <div class="status-pills">
+            {% if booking.workout.is_past and booking.status == 'active' %}
+                <span class="spots-pill spots-past">Прошла</span>
+            {% endif %}
+            <span class="spots-pill {% if booking.status == 'active' %}status-active{% else %}status-cancelled{% endif %}">
+                Статус: {{ booking.get_status_display }}
+            </span>
+        </div>
+    </div>
+
+    <h3 class="workout-title">
+        <a href="{{ booking.workout.get_absolute_url }}">{{ booking.workout.title }}</a>
+    </h3>
+
+    <dl class="workout-meta">
+        <div>
+            <dt>Дата и время тренировки</dt>
+            <dd>{{ booking.workout.start_time|date:"d.m.Y H:i" }}</dd>
+        </div>
+        <div>
+            <dt>Тренер</dt>
+            <dd>{{ booking.workout.trainer_name }}</dd>
+        </div>
+        <div>
+            <dt>Комментарий</dt>
+            <dd>{{ booking.comment|default:"—" }}</dd>
+        </div>
+        <div>
+            <dt>Статус</dt>
+            <dd>{{ booking.get_status_display }}</dd>
+        </div>
+    </dl>
+
+    <div class="booking-card-actions">
+        <a href="{{ booking.workout.get_absolute_url }}" class="details-link">Страница тренировки &rarr;</a>
+
+        {% if booking.status == 'active' and not booking.workout.is_past %}
+            <form
+                method="post"
+                action="{% url 'workouts:cancel_booking' booking.pk %}"
+                class="cancel-form"
+                onsubmit="return confirm('Отменить запись на эту тренировку?');"
+            >
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Отменить запись</button>
+            </form>
+        {% endif %}
+    </div>
+</article>

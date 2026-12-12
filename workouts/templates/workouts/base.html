@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Фитнес-клуб{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'workouts/styles.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'workouts:list' %}">Фитнес-клуб</a>
+            <nav class="nav-links">
+                <a href="{% url 'workouts:list' %}">Расписание</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'workouts:my_bookings' %}">Мои записи</a>
+                {% endif %}
+                <a href="/admin/">Админка</a>
+                {% if user.is_authenticated %}
+                    <span class="user-greeting">{{ user.get_full_name|default:user.username }}</span>
+                    <form method="post" action="{% url 'logout' %}" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-logout-btn">Выйти</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}">Войти</a>
+                    <a href="{% url 'register' %}?next={{ request.path }}" class="nav-register-link">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% if messages %}
+            <div class="messages" role="status">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

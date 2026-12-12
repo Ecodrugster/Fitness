@@ -1,0 +1,111 @@
+{% extends 'workouts/base.html' %}
+
+{% block title %}Расписание тренировок — Фитнес-клуб{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Расписание предстоящих тренировок</h1>
+    <p class="subtitle">Выберите групповое занятие, чтобы посмотреть подробности и записаться.</p>
+</section>
+
+<form method="get" class="filter-form">
+    <div class="filter-field">
+        <label for="id_q">Поиск по названию</label>
+        <input
+            type="search"
+            id="id_q"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="Например: утренняя"
+        >
+    </div>
+
+    <div class="filter-field">
+        <label for="id_direction">Направление</label>
+        <select id="id_direction" name="direction">
+            <option value="">Все направления</option>
+            {% for item in directions %}
+                <option value="{{ item }}" {% if item|lower == selected_direction|lower %}selected{% endif %}>
+                    {{ item }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">Найти</button>
+        {% if search_query or selected_direction %}
+            <a href="{% url 'workouts:list' %}" class="btn btn-secondary">Сбросить</a>
+        {% endif %}
+    </div>
+</form>
+
+<section class="summary-section" aria-label="Сводка по расписанию">
+    {% if summary.total_workouts %}
+        <div class="summary-grid">
+            <div class="summary-card">
+                <span class="summary-label">Тренировок</span>
+                <strong class="summary-value">{{ summary.total_workouts }}</strong>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Всего свободных мест</span>
+                <strong class="summary-value">{{ summary.total_spots|default:0 }}</strong>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Среднее мест на тренировку</span>
+                <strong class="summary-value">{{ summary.avg_spots|floatformat:1 }}</strong>
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>Тренировки не найдены</p>
+        </div>
+    {% endif %}
+</section>
+
+{% if workouts %}
+    <section class="workout-grid">
+        {% for workout in workouts %}
+            <article class="workout-card">
+                <div class="workout-card-top">
+                    <span class="badge">{{ workout.direction }}</span>
+                    <span class="spots-pill {% if workout.available_spots == 0 %}spots-empty{% elif workout.available_spots == 1 %}spots-low{% endif %}">
+                        {% if workout.available_spots > 0 %}
+                            Свободно мест: {{ workout.available_spots }}
+                        {% else %}
+                            Мест нет
+                        {% endif %}
+                    </span>
+                </div>
+
+                <h2 class="workout-title">
+                    <a href="{{ workout.get_absolute_url }}">{{ workout.title }}</a>
+                </h2>
+
+                <dl class="workout-meta">
+                    <div>
+                        <dt>Тренер</dt>
+                        <dd>{{ workout.trainer_name }}</dd>
+                    </div>
+                    <div>
+                        <dt>Дата</dt>
+                        <dd>{{ workout.start_time|date:"d.m.Y" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Время</dt>
+                        <dd>{{ workout.start_time|time:"H:i" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Активных записей</dt>
+                        <dd>{{ workout.active_bookings_count }}</dd>
+                    </div>
+                </dl>
+
+                <div class="workout-card-footer">
+                    <a href="{{ workout.get_absolute_url }}" class="details-link">Подробнее &rarr;</a>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% endif %}
+{% endblock %}

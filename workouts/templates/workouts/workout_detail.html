@@ -1,0 +1,108 @@
+{% extends 'workouts/base.html' %}
+
+{% block title %}{{ workout.title }} — Фитнес-клуб{% endblock %}
+
+{% block content %}
+<div class="back-row">
+    <a href="{% url 'workouts:list' %}" class="back-link">&larr; Вернуться к расписанию</a>
+</div>
+
+<article class="detail-card">
+    <div class="workout-card-top">
+        <span class="badge">{{ workout.direction }}</span>
+        {% if workout.is_past %}
+            <span class="spots-pill spots-past">Тренировка уже прошла</span>
+        {% else %}
+            <span class="spots-pill {% if workout.available_spots == 0 %}spots-empty{% elif workout.available_spots == 1 %}spots-low{% endif %}">
+                {% if workout.available_spots > 0 %}
+                    Свободно мест: {{ workout.available_spots }}
+                {% else %}
+                    Мест нет
+                {% endif %}
+            </span>
+        {% endif %}
+    </div>
+
+    <h1>{{ workout.title }}</h1>
+
+    <dl class="detail-meta">
+        <div>
+            <dt>Направление</dt>
+            <dd>{{ workout.direction }}</dd>
+        </div>
+        <div>
+            <dt>Тренер</dt>
+            <dd>{{ workout.trainer_name }}</dd>
+        </div>
+        <div>
+            <dt>Дата</dt>
+            <dd>{{ workout.start_time|date:"d.m.Y" }}</dd>
+        </div>
+        <div>
+            <dt>Время начала</dt>
+            <dd>{{ workout.start_time|time:"H:i" }}</dd>
+        </div>
+        <div>
+            <dt>Свободные места</dt>
+            <dd>
+                {% if workout.available_spots > 0 %}
+                    {{ workout.available_spots }}
+                {% else %}
+                    Мест нет
+                {% endif %}
+            </dd>
+        </div>
+        <div>
+            <dt>Активных записей</dt>
+            <dd>{{ workout.active_bookings_count }}</dd>
+        </div>
+    </dl>
+</article>
+
+<section class="booking-section">
+    <h2>Запись на тренировку</h2>
+
+    {% if user.is_authenticated %}
+        {% if active_booking %}
+            <div class="booking-notice">
+                <strong>Вы уже записаны на эту тренировку.</strong>
+                {% if active_booking.comment %}
+                    <p class="notice-comment">Ваш комментарий: {{ active_booking.comment }}</p>
+                {% endif %}
+                <div class="booking-notice-actions">
+                    {% if not workout.is_past %}
+                        <form
+                            method="post"
+                            action="{% url 'workouts:cancel_booking' active_booking.pk %}"
+                            class="cancel-form"
+                            onsubmit="return confirm('Отменить запись на эту тренировку?');"
+                        >
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button type="submit" class="btn btn-danger">Отменить запись</button>
+                        </form>
+                    {% endif %}
+                    <a href="{% url 'workouts:my_bookings' %}" class="details-link">Мои записи &rarr;</a>
+                </div>
+            </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'workouts:book' workout.pk %}" class="booking-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ booking_form.comment.id_for_label }}">{{ booking_form.comment.label }}</label>
+                {{ booking_form.comment }}
+            </div>
+            <button type="submit" class="btn btn-primary">Записаться на тренировку</button>
+        </form>
+    {% else %}
+        <p class="guest-prompt">
+            Чтобы записаться на тренировку и оставить комментарий для тренера, войдите в аккаунт или зарегистрируйтесь.
+        </p>
+        <div class="guest-actions">
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary">Войти в аккаунт</a>
+            <a href="{% url 'register' %}?next={{ request.path }}" class="btn btn-secondary">Зарегистрироваться</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'workouts/base.html' %}
+
+{% block title %}Вход в аккаунт — Фитнес-клуб{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <h1>Вход в аккаунт</h1>
+    <p class="subtitle">Войдите под своей учётной записью клиента, чтобы записываться на тренировки.</p>
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-error">
+            {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Имя пользователя</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}
+                <span class="field-error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.password.id_for_label }}">Пароль</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}
+                <span class="field-error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary">Войти</button>
+    </form>
+
+    <p class="auth-footer">
+        Нет аккаунта?
+        <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться</a>
+    </p>
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'workouts/base.html' %}
+
+{% block title %}Мои записи — Фитнес-клуб{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <h1>Мои записи</h1>
+    <p class="subtitle">Управляйте предстоящими тренировками и просматривайте историю записей.</p>
+</section>
+
+<nav class="tabs" aria-label="Фильтр записей">
+    <a href="{% url 'workouts:my_bookings' %}" class="tab-link {% if active_tab == 'all' %}active{% endif %}">
+        Все ({{ bookings|length }})
+    </a>
+    <a href="{% url 'workouts:my_bookings' %}?tab=upcoming" class="tab-link {% if active_tab == 'upcoming' %}active{% endif %}">
+        Предстоящие ({{ upcoming_bookings|length }})
+    </a>
+    <a href="{% url 'workouts:my_bookings' %}?tab=history" class="tab-link {% if active_tab == 'history' %}active{% endif %}">
+        История ({{ history_bookings|length }})
+    </a>
+</nav>
+
+{% if not bookings %}
+    <div class="empty-state">
+        <p>У вас пока нет записей на тренировки.</p>
+        <a href="{% url 'workouts:list' %}" class="btn btn-primary">Перейти к расписанию</a>
+    </div>
+{% else %}
+    {% if active_tab == 'all' or active_tab == 'upcoming' %}
+        <section class="bookings-group">
+            <h2 class="bookings-group-title">Предстоящие записи</h2>
+            {% if upcoming_bookings %}
+                <div class="bookings-list">
+                    {% for booking in upcoming_bookings %}
+                        {% include 'workouts/_booking_card.html' %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-inline">
+                    <span>Активных записей на предстоящие тренировки пока нет.</span>
+                    <a href="{% url 'workouts:list' %}" class="details-link">Выбрать тренировку &rarr;</a>
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {% if active_tab == 'all' or active_tab == 'history' %}
+        <section class="bookings-group">
+            <h2 class="bookings-group-title">История (прошедшие и отменённые)</h2>
+            {% if history_bookings %}
+                <div class="bookings-list">
+                    {% for booking in history_bookings %}
+                        {% include 'workouts/_booking_card.html' %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-inline">
+                    <span>В истории пока нет прошедших или отменённых записей.</span>
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endif %}
+{% endblock %}
